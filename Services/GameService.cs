@@ -35,7 +35,7 @@ public class GameService : IGameService
 
         player.MakeMove(move);
 
-        if (game.BothPlayersHaveMoved()) { DetermineWinner(id); }
+        if (game.BothPlayersHaveMoved) { DetermineWinner(id); }
 
         return new GameServiceResult(game, Outcome.Success);
     }
@@ -43,7 +43,7 @@ public class GameService : IGameService
     public void DetermineWinner(string id)
     {
         if (!_games.TryGetValue(id, out var game)) return;
-        if (!game.IsFull || !game.BothPlayersHaveMoved()) return;
+        if (!game.IsFull || !game.BothPlayersHaveMoved) return;
 
         var p1 = game.Player1;
         var p2 = game.Player2!; // player 2 is guaranteed to exist after check above
