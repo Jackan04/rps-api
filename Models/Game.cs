@@ -21,10 +21,7 @@ public class Game
         Status = GameStatus.Active;
     }
 
-    public bool BothPlayersHaveMoved()
-    {
-        return Player1.Move != null && Player2?.Move != null;
-    }
+    public bool BothPlayersHaveMoved => Player1.Move != null && Player2?.Move != null;
 
     public void SetWinner(Player? player) { Winner = player; }
 
