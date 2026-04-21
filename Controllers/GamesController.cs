@@ -1,0 +1,60 @@
+using Microsoft.AspNetCore.Mvc;
+
+[ApiController]
+[Route("api/[controller]")]
+public class GamesController : ControllerBase
+{
+    private readonly IGameService _gameService;
+
+    public GamesController(IGameService service)
+    {
+        _gameService = service;
+    }
+
+    [HttpPost]
+    public IActionResult Create([FromBody] CreateGameRequest request)
+    {
+        var result = _gameService.CreateGame(request.Name);
+        var game = result.Game;
+
+        return CreatedAtAction(nameof(GetGameById), new { id = game?.Id }, new GameResponse(game!));
+    }
+
+    [HttpPost("{id}/join")]
+    public IActionResult Join([FromRoute] string id, [FromBody] JoinGameRequest request)
+    {
+        var result = _gameService.JoinGame(id, request.Name);
+
+        if (result.Outcome == Outcome.GameNotFound) return NotFound($"Game {id} not found");
+        if (result.Outcome == Outcome.GameFull) return BadRequest($"Game {id} already has two players");
+
+        return Ok(new GameResponse(result.Game!));
+    }
+
+    [HttpPost("{id}/move")]
+    public IActionResult MakeMove([FromRoute] string id, [FromBody] MakeMoveRequest request)
+    {
+        var success = Enum.TryParse(request.Move, ignoreCase: true, out PlayerMove move);
+        if (!success) return BadRequest($"{request.Move} is not a valid move");
+
+        var result = _gameService.MakeMove(id, request.Name, move);
+
+        if (result.Outcome == Outcome.GameNotFound) return NotFound($"Game {id} not found");
+        if (result.Outcome == Outcome.GameNotActive) return BadRequest($"Game {id} is not active");
+        if (result.Outcome == Outcome.InvalidPlayer) return BadRequest($"Player {request.Name} is not in this game");
+        if (result.Outcome == Outcome.AlreadyMoved) return BadRequest($"Player {request.Name} has already played");
+
+        return Ok(new GameResponse(result.Game!));
+    }
+
+    [HttpGet("{id}")]
+    public IActionResult GetGameById([FromRoute] string id)
+    {
+        var result = _gameService.GetGame(id);
+
+        if (result.Outcome == Outcome.GameNotFound) return NotFound($"Game {id} not found");
+
+        return Ok(new GameResponse(result.Game!));
+    }
+}
+

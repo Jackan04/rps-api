@@ -1,0 +1,40 @@
+POST http://localhost:5129/api/games
+Content-Type: application/json
+
+{
+    "name": "lisa"
+}
+
+### 
+
+POST http://localhost:5129/api/games/<Generated gameId>/join
+Content-Type: application/json
+
+{
+    "name": "matt"
+}
+
+###
+
+POST http://localhost:5129/api/games/<Generated gameId>/move
+Content-Type: application/json
+
+{
+    "name": "lisa",
+    "move": "paper"
+}
+
+###
+
+POST http://localhost:5129/api/games/<Generated gameId>/move
+Content-Type: application/json
+
+{
+    "name": "matt",
+    "move": "rock"
+}
+
+### 
+
+GET http://localhost:5129/api/games/<Generated gameId>
+Content-Type: application/json
