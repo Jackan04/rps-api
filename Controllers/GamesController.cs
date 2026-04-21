@@ -17,7 +17,7 @@ public class GamesController : ControllerBase
         var result = _gameService.CreateGame(request.Name);
         var game = result.Game;
 
-        return CreatedAtAction(nameof(GetGameById), new { id = game?.Id }, new GameResponse(game!));
+        return CreatedAtAction("GetGameById", new { id = game?.Id }, new GameResponse(game!));
     }
 
     [HttpPost("{id}/join")]
