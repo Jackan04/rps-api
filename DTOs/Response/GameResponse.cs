@@ -18,10 +18,10 @@ public class GameResponse
         Id = game.Id;
         Status = game.Status.ToString();
         Player1 = game.Player1.Name;
-        Player2 = game.Player2?.Name ?? null;
+        Player2 = game.Player2?.Name;
         Player1Move = isCompleted ? game.Player1.Move?.ToString() : null;
         Player2Move = isCompleted ? game.Player2?.Move?.ToString() : null;
-        Winner = game.Winner?.Name ?? null;
+        Winner = game.Winner?.Name;
         IsFull = game.IsFull;
     }
 
