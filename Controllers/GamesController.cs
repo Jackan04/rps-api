@@ -15,6 +15,9 @@ public class GamesController : ControllerBase
     public IActionResult Create([FromBody] CreateGameRequest request)
     {
         var result = _gameService.CreateGame(request.Name);
+
+        if (result.Outcome == Outcome.InvalidName) return BadRequest("Player name cannot be empty");
+
         var game = result.Game;
 
         return CreatedAtAction("GetGameById", new { id = game?.Id }, new GameResponse(game!));
@@ -26,6 +29,8 @@ public class GamesController : ControllerBase
         var result = _gameService.JoinGame(id, request.Name);
 
         if (result.Outcome == Outcome.GameNotFound) return NotFound($"Game {id} not found");
+        if (result.Outcome == Outcome.InvalidName) return BadRequest("Player name cannot be empty");
+        if (result.Outcome == Outcome.PlayerAlreadyExists) return BadRequest($"Player {request.Name} is already in this game");
         if (result.Outcome == Outcome.GameFull) return BadRequest($"Game {id} already has two players");
 
         return Ok(new GameResponse(result.Game!));
@@ -41,6 +46,7 @@ public class GamesController : ControllerBase
 
         if (result.Outcome == Outcome.GameNotFound) return NotFound($"Game {id} not found");
         if (result.Outcome == Outcome.GameNotActive) return BadRequest($"Game {id} is not active");
+        if (result.Outcome == Outcome.InvalidName) return BadRequest("Player name cannot be empty");
         if (result.Outcome == Outcome.InvalidPlayer) return BadRequest($"Player {request.Name} is not in this game");
         if (result.Outcome == Outcome.AlreadyMoved) return BadRequest($"Player {request.Name} has already played");
 
