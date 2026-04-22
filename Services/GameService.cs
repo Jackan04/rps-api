@@ -62,7 +62,7 @@ public class GameService : IGameService
             return;
         }
 
-        // method "Beats" expects a value that is never null
+        // method expects a value that is never nullle value
         if (PlayerMoveExtension.Beats(p1.Move!.Value, p2.Move!.Value)) { game.SetWinner(p1); }
         else { game.SetWinner(p2); }
 
