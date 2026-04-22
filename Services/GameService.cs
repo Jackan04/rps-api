@@ -5,6 +5,7 @@ public class GameService : IGameService
     private readonly ConcurrentDictionary<string, Game> _games = new();
     public GameServiceResult CreateGame(string player1Name)
     {
+        if (player1Name.Length < 1 || player1Name.Length > 50) return new GameServiceResult(null, Outcome.InvalidName);
         Game newGame = new(Guid.NewGuid().ToString(), player1Name);
         _games.TryAdd(newGame.Id, newGame);
         return new GameServiceResult(newGame, Outcome.Success);
@@ -20,6 +21,8 @@ public class GameService : IGameService
     {
         if (!_games.TryGetValue(id, out var game)) return new GameServiceResult(null, Outcome.GameNotFound);
         if (game.IsFull) return new GameServiceResult(null, Outcome.GameFull);
+        if (player2Name.Length < 1 || player2Name.Length > 50) return new GameServiceResult(null, Outcome.InvalidName);
+        if (game.Player1.Name.Equals(player2Name, StringComparison.OrdinalIgnoreCase)) return new GameServiceResult(null, Outcome.PlayerAlreadyExists);
 
         game.Join(player2Name);
         return new GameServiceResult(game, Outcome.Success);
@@ -28,9 +31,10 @@ public class GameService : IGameService
     {
         if (!_games.TryGetValue(id, out var game)) return new GameServiceResult(null, Outcome.GameNotFound);
         if (game.Status != GameStatus.Active) return new GameServiceResult(null, Outcome.GameNotActive);
+        if (name.Length < 1 || name.Length > 50) return new GameServiceResult(null, Outcome.InvalidName);
 
         List<Player> players = [game.Player1, game.Player2!];
-        var player = players.FirstOrDefault(p => p.Name == name);
+        var player = players.FirstOrDefault(p => string.Equals(p.Name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
 
         if (player == null) return new GameServiceResult(null, Outcome.InvalidPlayer);
         if (player.Move != null) return new GameServiceResult(null, Outcome.AlreadyMoved);
@@ -58,7 +62,7 @@ public class GameService : IGameService
             return;
         }
 
-        // method "Beats" has to recive a non-nullable value
+        // method "Beats" expects a value that is never null
         if (PlayerMoveExtension.Beats(p1.Move!.Value, p2.Move!.Value)) { game.SetWinner(p1); }
         else { game.SetWinner(p2); }
 
