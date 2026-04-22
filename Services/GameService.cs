@@ -1,10 +1,12 @@
+using System.Collections.Concurrent;
+
 public class GameService : IGameService
 {
-    private readonly Dictionary<string, Game> _games = new();
+    private readonly ConcurrentDictionary<string, Game> _games = new();
     public GameServiceResult CreateGame(string player1Name)
     {
         Game newGame = new(Guid.NewGuid().ToString(), player1Name);
-        _games.Add(newGame.Id, newGame);
+        _games.TryAdd(newGame.Id, newGame);
         return new GameServiceResult(newGame, Outcome.Success);
     }
     public GameServiceResult GetGame(string id)
