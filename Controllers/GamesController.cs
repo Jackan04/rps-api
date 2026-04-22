@@ -12,7 +12,7 @@ public class GamesController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] CreateGameRequest request)
+    public ActionResult<GameResponse> Create([FromBody] CreateGameRequest request)
     {
         var result = _gameService.CreateGame(request.Name);
 
@@ -24,7 +24,7 @@ public class GamesController : ControllerBase
     }
 
     [HttpPost("{id}/join")]
-    public IActionResult Join([FromRoute] string id, [FromBody] JoinGameRequest request)
+    public ActionResult<GameResponse> Join([FromRoute] string id, [FromBody] JoinGameRequest request)
     {
         var result = _gameService.JoinGame(id, request.Name);
 
@@ -37,7 +37,7 @@ public class GamesController : ControllerBase
     }
 
     [HttpPost("{id}/move")]
-    public IActionResult MakeMove([FromRoute] string id, [FromBody] MakeMoveRequest request)
+    public ActionResult<GameResponse> MakeMove([FromRoute] string id, [FromBody] MakeMoveRequest request)
     {
         var success = Enum.TryParse(request.Move, ignoreCase: true, out PlayerMove move);
         if (!success) return BadRequest($"{request.Move} is not a valid move");
@@ -54,7 +54,7 @@ public class GamesController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetGameById([FromRoute] string id)
+    public ActionResult<GameResponse> GetGameById([FromRoute] string id)
     {
         var result = _gameService.GetGame(id);
 
